@@ -1,0 +1,40 @@
+# curl-proxy systemd サービス サンプル
+#
+# 【ユーザースコープで使う場合（sudo 不要・推奨）】
+#
+#   cp curl-proxy.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now curl-proxy
+#
+# 【システムスコープで使う場合（/etc/systemd/system/ に配置）】
+#
+#   sudo cp curl-proxy.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now curl-proxy
+
+[Unit]
+Description=curl-proxy – ホスト上で curl を実行する FastAPI プロキシサーバー
+After=network.target
+
+[Service]
+Type=exec
+
+# --- パスを環境に合わせて書き換えてください ---
+# ※ systemctl --user で使う場合は User= 不要（ログインユーザーで実行される）
+WorkingDirectory=/home/main/src/curl-proxy
+ExecStart=/home/main/src/curl-proxy/.venv/bin/serve
+
+# プロセスが落ちたら自動再起動（5 秒待機）
+Restart=on-failure
+RestartSec=5
+
+# ログを journald へ送る
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=curl-proxy
+
+# 環境変数（必要に応じてアンコメント）
+Environment=PORT=10808
+
+[Install]
+WantedBy=default.target
